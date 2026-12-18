@@ -15,7 +15,7 @@ G4 are closed below, on the runs and on the reading of the body against the repo
 and 3.4 did not close it: one maintainer wrote both callers. Every claim here names the run or
 the file it was read from.
 
-Last updated: 2026-12-17T13:21Z (test: pin encode_state boundary behaviour, 9.117)
+Last updated: 2026-12-18T06:23Z (test: pin main, ROOT, _strip_fences and status_line boundary behaviour, 9.118-9.121)
 rather than three, because a contributor who picked up two of them learned no format at all. The
 organization's `ISSUE_CONTRACT.md` in `posture-sec/.github` defines PI-1: a marker line naming the
 repository, the roadmap row, the kind and the wave tier, then nine numbered sections in the order a
@@ -1078,6 +1078,31 @@ it is why this repository's value right now is the plumbing rather than the find
   oversized set that shrinks by an eighth, unsorted input and hostile non-ASCII content, asserting
   the exact encoded payload, omitted count, marker length and `decode_state` round-trip. Production
   code, escaping, and the hidden state comment are unchanged. **Issue:** #238.
+- [x] **9.118** Pin `main` boundary behaviour in `scripts/check_action.py:260`. Done-when:
+  `tests/test_scripts_check_actionpy_main.py` calls `check_action.main()` with empty `argv`
+  (defaulting to `action.yml` in CWD), `argv=None` reading `sys.argv`, extra trailing arguments,
+  empty and missing files, multiple rule violations, and the representative shipped `action.yml`,
+  asserting exact exit codes, stdout and stderr without changing production code, escaping, or the
+  hidden state comment. **Issue:** #204.
+- [x] **9.119** Pin `ROOT` boundary behaviour in `scripts/lock_dev_requirements.py:29`. Done-when:
+  `tests/test_scripts_lock_dev_requirementspy_root.py` pins `ROOT` as the resolved absolute
+  repository directory two levels above the script, asserts `REQUIREMENTS` and `LOCK` derive from
+  it, verifies CWD independence on fresh module import, checks representative repository files, and
+  runs `stale()` against the `ROOT`-derived paths without network or production code changes;
+  escaping and the hidden state comment are unchanged. **Issue:** #205.
+- [x] **9.120** Pin `_strip_fences` boundary behaviour in `scripts/render_report.py:198`. Done-when:
+  `tests/test_scripts_render_reportpy__strip_fences.py` calls `_strip_fences()` with empty text,
+  plain text, two-character non-fence delimiters, indented fences, backtick and tilde fences of
+  three or more characters, longer and shorter closing fences, mismatched fence characters,
+  unterminated fences consuming to end of text, sequential fences, and a representative body with a
+  fenced marker and a live marker outside fences. Production code, escaping, and the hidden state
+  comment are unchanged. **Issue:** #239.
+- [x] **9.121** Pin `status_line` boundary behaviour in `scripts/render_report.py:391`. Done-when:
+  `tests/test_scripts_render_reportpy_status_line.py` calls `status_line()` with zero open/zero
+  accepted/zero accounts, zero open with accepted, singular and plural finding/account counts,
+  partial-read (`asked != read`) boundaries, `baseline` precedence over `changed`, and
+  representative changed and unchanged dogfood postures. Production code, escaping, and the hidden
+  state comment are unchanged. **Issue:** #249.
 
 ## 6. Gates
 
@@ -1144,7 +1169,7 @@ it is why this repository's value right now is the plumbing rather than the find
 | 1 | The action | 11 | 11 | 100% |
 | 2 | Public shape | 12 | 13 | 92% |
 | 3 | Real use | 8 | 8 | 100% |
-| 9 (backlog) | Backlog, not scheduled | 118 | 119 | 99% |
+| 9 (backlog) | Backlog, not scheduled | 122 | 123 | 99% |
 | **All phases** | **Readiness total** | **38** | **39** | **97%** |
 | Gates | G1 to G5 | 4 | 5 | 80% |
 <!-- PROGRESS:END -->
@@ -1153,6 +1178,7 @@ it is why this repository's value right now is the plumbing rather than the find
 
 | Date (UTC) | Change | Tasks |
 | --- | --- | --- |
+| 2026-12-18T06:23Z | Add focused boundary unit tests for `check_action.main` (#204), `lock_dev_requirements.ROOT` (#205), `render_report._strip_fences` (#239), and `render_report.status_line` (#249) across four stdlib-only test modules (`tests/test_scripts_check_actionpy_main.py`, `tests/test_scripts_lock_dev_requirementspy_root.py`, `tests/test_scripts_render_reportpy__strip_fences.py`, `tests/test_scripts_render_reportpy_status_line.py`), adding 33 test cases without changing production code, escaping, or the hidden state comment; regenerate progress table and README metrics. | 9.118, 9.119, 9.120, 9.121 |
 | 2026-12-17T13:21Z | Add focused boundary unit tests for `render_report.encode_state` (#238) pinning empty and zero-budget inputs, the count and character budget edges, fingerprint ordering, hostile non-ASCII messages and `decode_state` round-trips, without changing production code, escaping, or the hidden state comment; regenerate progress table and README metrics. | 9.117 |
 | 2026-12-17T13:19Z | Add focused boundary unit tests for `render_report.split_accepted` (#237) pinning empty input, exact-`True` acceptance, ignored non-dict entries, cross-account and cross-rule fingerprint matching, duplicate handling and non-mutation plus a representative fixture split, without changing production code, escaping, or the hidden state comment; regenerate progress table and README metrics. | 9.116 |
 | 2026-12-17T13:18Z | Add focused boundary unit tests for `render_report.collect_findings` (#236) pinning the empty accounts, missing findings, message coercion, severity and fingerprint refusals, rule-id refusal and snapshot-id refusal boundaries plus a representative fixture, without changing production code, escaping, or the hidden state comment; regenerate progress table and README metrics. | 9.115 |
